@@ -13,5 +13,7 @@ CREATE TABLE IF NOT EXISTS llm_requests (
     error_message TEXT,
     passed BOOLEAN,
     failure_type VARCHAR(30),
-    truncated BOOLEAN
+    truncated BOOLEAN,
+    local_compute_cost NUMERIC(14,8),
+    api_equivalent_cost NUMERIC(14,8)
 );
