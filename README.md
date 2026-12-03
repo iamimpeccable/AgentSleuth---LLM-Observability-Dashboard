@@ -18,27 +18,27 @@ The project uses a locally hosted model to avoid requiring paid inference API ca
 
 ```text
                  Categorized Prompt Suite
-                           |
-                           v
-                     Python Backend
-                           |
-                           v
-                    Local Qwen Model
-                           |
-                           v
-                    Telemetry Capture
-                           |
-                           v
-                   Response Evaluation
-                           |
-                           v
-                     Cost Estimation
-                           |
-                           v
-                       PostgreSQL
-                           |
-                           v
-                       Power BI
+                            |
+                            v
+                       Python Backend
+                            |
+                            v
+                       Local Qwen Model
+                            |
+                            v
+                      Telemetry Capture
+                            |
+                            v
+                     Response Evaluation
+                            |
+                            v
+                       Cost Estimation
+                            |
+                            v
+                         PostgreSQL
+                            |
+                            v
+                          Power BI
 ```
 
 ## Key Features
@@ -62,6 +62,8 @@ The project uses a locally hosted model to avoid requiring paid inference API ca
 - Estimates local inference electricity cost using runtime, configured power consumption, and electricity price.
 - Calculates hypothetical API-equivalent costs using configurable input and output token pricing.
 - Keeps local compute estimates separate from hypothetical API costs.
+- Local compute cost:	Estimated electricity cost based on configured power consumption and runtime
+- API-equivalent cost:	Hypothetical cost using configured API token pricing
 
 ### 4. PostgreSQL Persistence
 - Stores request-level telemetry and evaluation results.
@@ -100,30 +102,122 @@ These results demonstrate the current evaluator's behavior, not independently ve
 
 ## Running Locally
 
-1. Clone the repository.
-2. Create and activate a Python virtual environment.
-3. Install the dependencies:
+### Prerequisites
+
+Before running AgentSleuth, make sure you have:
+
+- Python 3.10 or later
+- PostgreSQL installed and running
+- Git
+- Sufficient memory and disk space to download and run Qwen2.5-1.5B-Instruct locally
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/iamimpeccable/AgentSleuth---LLM-Observability-Dashboard.git
+
+cd AgentSleuth---LLM-Observability-Dashboard
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it:
+
+**Windows PowerShell**
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-4. Configure PostgreSQL credentials using a local `.env` file.
-5. Create the database and execute the SQL schema.
-6. Run the application:
+### 4. Configure PostgreSQL
+
+AgentSleuth uses PostgreSQL to persist inference telemetry, evaluation results, and cost estimates.
+
+**Create the database**
+
+Open pgAdmin or your PostgreSQL terminal and create a database named:
+
+```sql
+CREATE DATABASE llm_observability;
+```
+
+**Initialize the database schema**
+
+Connect to the newly created `llm_observability` database and execute the contents of:
+
+```text
+schema.sql
+```
+
+If you are setting up a fresh database, use the complete schema rather than running historical migrations separately. The migration scripts are intended for databases created using earlier versions of AgentSleuth.
+
+**Configure database credentials**
+
+Create a `.env` file in the project root directory:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=llm_observability
+DB_USER=postgres
+DB_PASSWORD=your_postgresql_password
+```
+
+Replace `your_postgresql_password` with your PostgreSQL password.
+
+Keep `.env` private. It is excluded from version control through `.gitignore`. Never commit database credentials.
+
+### 5. Run AgentSleuth
+
+Once PostgreSQL is running and configured:
 
 ```bash
 python app.py
 ```
 
-Run the automated tests with:
+The application loads the local Qwen2.5-1.5B-Instruct model, processes the categorized prompt suite, captures telemetry, evaluates responses, estimates costs, and saves the resulting records to PostgreSQL.
+
+The model is downloaded through Hugging Face when required. Initial execution may take longer because of model downloads and initialization.
+
+### 6. Run automated tests
+
+## Testing
+
+AgentSleuth uses pytest to validate its telemetry and response evaluation
+components.
+
+Run the test suite:
 
 ```bash
 pytest
 ```
+This runs the project's automated tests for telemetry and response evaluation.
 
-The model is downloaded through Hugging Face when required. Local execution performance depends on available hardware.
+### 7. Explore the analytics
 
+Connect Power BI Desktop to the PostgreSQL database:
+
+- Server: `localhost:5432`
+- Database: `llm_observability`
+- Schema: `public`
+
+Load the `llm_requests` table and `category_summary` view to explore request-level telemetry and category-level analytics.
+
+**Note:** Power BI Desktop is a separate application and must be installed independently.
 ## Current Development
 
 AgentSleuth is actively evolving.
