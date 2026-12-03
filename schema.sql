@@ -1,4 +1,3 @@
-
 CREATE TABLE IF NOT EXISTS llm_requests (
     request_id UUID PRIMARY KEY,
     timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -11,5 +10,8 @@ CREATE TABLE IF NOT EXISTS llm_requests (
     input_tokens INTEGER,
     output_tokens INTEGER,
     status VARCHAR(20) NOT NULL,
-    error_message TEXT
+    error_message TEXT,
+    passed BOOLEAN,
+    failure_type VARCHAR(30),
+    truncated BOOLEAN
 );
